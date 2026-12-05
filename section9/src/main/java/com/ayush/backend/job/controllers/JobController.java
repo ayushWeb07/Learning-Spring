@@ -17,7 +17,7 @@ import java.util.List;
 public class JobController {
     private final IJobService jobService;
 
-    @GetMapping(path = "/public")
+    @GetMapping
     public ResponseEntity<List<JobResponseDto>> getAllJobs() {
         return ResponseEntity
                 .status(HttpStatus.OK)
