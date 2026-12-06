@@ -28,11 +28,13 @@ public class JobPortalSecurityConfig {
     private final List<String> publicSwaggerRoutes;
     private final List<String> publicGetRoutes;
     private final List<String> securedPostRoutes;
+    private final List<String> publicPostRoutes;
 
-    public JobPortalSecurityConfig(@Qualifier("publicSwaggerRoutes") List<String> publicSwaggerRoutes, @Qualifier("publicGetRoutes") List<String> publicGetRoutes, @Qualifier("securedPostRoutes") List<String> securedPostRoutes) {
+    public JobPortalSecurityConfig(@Qualifier("publicSwaggerRoutes") List<String> publicSwaggerRoutes, @Qualifier("publicGetRoutes") List<String> publicGetRoutes, @Qualifier("securedPostRoutes") List<String> securedPostRoutes, @Qualifier("publicPostRoutes") List<String> publicPostRoutes) {
         this.publicSwaggerRoutes= publicSwaggerRoutes;
         this.publicGetRoutes= publicGetRoutes;
         this.securedPostRoutes= securedPostRoutes;
+        this.publicPostRoutes= publicPostRoutes;
     }
 
     @Bean
@@ -40,9 +42,10 @@ public class JobPortalSecurityConfig {
         return http
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(reqs -> {
-                            this.publicSwaggerRoutes.forEach(path -> reqs.requestMatchers(path).permitAll());
-                            this.publicGetRoutes.forEach(path -> reqs.requestMatchers(HttpMethod.GET, path).authenticated());
-                            this.securedPostRoutes.forEach(path -> reqs.requestMatchers(HttpMethod.POST, path).authenticated());
+                    this.publicSwaggerRoutes.forEach(path -> reqs.requestMatchers(path).permitAll());
+                    this.publicGetRoutes.forEach(path -> reqs.requestMatchers(HttpMethod.GET, path).permitAll());
+                    this.publicPostRoutes.forEach(path -> reqs.requestMatchers(HttpMethod.POST, path).permitAll());
+                    this.securedPostRoutes.forEach(path -> reqs.requestMatchers(HttpMethod.POST, path).authenticated());
                 })
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(withDefaults())

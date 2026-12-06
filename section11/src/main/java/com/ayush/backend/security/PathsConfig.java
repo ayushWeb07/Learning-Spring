@@ -18,6 +18,11 @@ public class PathsConfig {
         return List.of("/api/companies/**", "/api/jobs/**", "/api/contacts/**");
     }
 
+    @Bean(name = "publicPostRoutes")
+    public List<String> publicPostRoutes() {
+        return List.of("/api/auth/**");
+    }
+
     @Bean(name = "securedPostRoutes")
     public List<String> securedPostRoutes() {
         return List.of("/api/companies", "/api/jobs", "/api/contacts");
