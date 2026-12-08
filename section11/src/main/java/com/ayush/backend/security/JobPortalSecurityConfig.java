@@ -1,5 +1,6 @@
 package com.ayush.backend.security;
 
+import com.ayush.backend.security.filters.JwtValidateFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
@@ -18,6 +19,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 import org.springframework.security.web.util.matcher.RegexRequestMatcher;
 
 import java.util.List;
@@ -32,12 +34,14 @@ public class JobPortalSecurityConfig {
     private final List<String> publicGetRoutes;
     private final List<String> securedPostRoutes;
     private final List<String> publicPostRoutes;
+    private final JwtValidateFilter jwtValidateFilter;
 
-    public JobPortalSecurityConfig(@Qualifier("publicSwaggerRoutes") List<String> publicSwaggerRoutes, @Qualifier("publicGetRoutes") List<String> publicGetRoutes, @Qualifier("securedPostRoutes") List<String> securedPostRoutes, @Qualifier("publicPostRoutes") List<String> publicPostRoutes) {
+    public JobPortalSecurityConfig(@Qualifier("publicSwaggerRoutes") List<String> publicSwaggerRoutes, @Qualifier("publicGetRoutes") List<String> publicGetRoutes, @Qualifier("securedPostRoutes") List<String> securedPostRoutes, @Qualifier("publicPostRoutes") List<String> publicPostRoutes, JwtValidateFilter jwtValidateFilter) {
         this.publicSwaggerRoutes= publicSwaggerRoutes;
         this.publicGetRoutes= publicGetRoutes;
         this.securedPostRoutes= securedPostRoutes;
         this.publicPostRoutes= publicPostRoutes;
+        this.jwtValidateFilter= jwtValidateFilter;
     }
 
     @Bean
@@ -46,10 +50,11 @@ public class JobPortalSecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(reqs -> {
                     this.publicSwaggerRoutes.forEach(path -> reqs.requestMatchers(path).permitAll());
-                    this.publicGetRoutes.forEach(path -> reqs.requestMatchers(HttpMethod.GET, path).permitAll());
+                    this.publicGetRoutes.forEach(path -> reqs.requestMatchers(HttpMethod.GET, path).authenticated());
                     this.publicPostRoutes.forEach(path -> reqs.requestMatchers(HttpMethod.POST, path).permitAll());
                     this.securedPostRoutes.forEach(path -> reqs.requestMatchers(HttpMethod.POST, path).authenticated());
                 })
+                .addFilterBefore(this.jwtValidateFilter, BasicAuthenticationFilter.class)
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(withDefaults())
                 .build();

@@ -1,5 +1,6 @@
 package com.ayush.backend.auth.services;
 
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
@@ -20,6 +21,14 @@ public class JwtService {
     public JwtService(@Value("${jwt.secret}") String secretKey, @Value("${jwt.expiration-ms}") long expirationMs) {
         this.secretKey= Keys.hmacShaKeyFor(secretKey.getBytes(StandardCharsets.UTF_8));
         this.expirationMs= expirationMs;
+    }
+
+    public Claims parseClaims(String token) {
+        return Jwts.parser()
+                .verifyWith(this.secretKey)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
     }
 
     public String generateToken(Authentication authentication) {
